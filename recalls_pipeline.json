@@ -1,13 +1,13 @@
 {
   "version": "5.0",
-  "updated": "2026-11-30T03:09:05.566474Z",
+  "updated": "2026-12-01T00:36:12.188259Z",
   "description": "TinySafe unified baby/kids recall DB — all categories (FDA drugs/sunscreen/skincare/oral/meds, food/formula, cosmetics + CPSC physical products). Comprehensive baby safety scope. Veterinary excluded.",
   "sources": [
     "CPSC",
     "FDA",
     "FDA datatables (press releases)"
   ],
-  "total": 2542,
+  "total": 2543,
   "recalls": [
     {
       "source": "CPSC",
@@ -123001,6 +123001,51 @@
       "match_words": "qpancy recalls children’s pajama sets due to risk of serious injury or death from burn hazard; violate mandatory standards for children’s sleepwear",
       "is_urgent": true,
       "urgent_rank": 3
+    },
+    {
+      "source": "CPSC",
+      "category": "Baby & Kids",
+      "recall_id": "27-103",
+      "product_name": "Justforjoyful Recalls Farm Animals Refrigerator Magnets Due to Risk of Serious Injury from Lead and Phthalate Exposure; Violate Federal Lead Content and Phthalates Bans",
+      "brand": "",
+      "recall_date": "20261125",
+      "reason": "The refrigerator magnets contain levels of lead that exceed the federal lead content ban and levels of phthalates that exceed the federal phthalates ban. Lead and phthalates are toxic if ingested by young children and can cause adverse health issues.",
+      "classification": "",
+      "status": "Recalled",
+      "url": "https://cpsc.gov/Recalls/2027/Justforjoyful-Recalls-Farm-Animals-Refrigerator-Magnets-Due-to-Risk-of-Serious-Injury-from-Lead-and-Phthalate-Exposure-Violate-Federal-Lead-Content-and-Phthalates-Bans",
+      "display_category": "Toys & Gear",
+      "display_name": "Justforjoyful Recalls Farm Animals Refrigerator Magnets",
+      "hazard": "magnet",
+      "hazards": [
+        "chemical",
+        "lead",
+        "magnet"
+      ],
+      "tier": 2,
+      "band": "ACT NOW",
+      "category_family": "Toys",
+      "category_group": "Play",
+      "record_type": "recall",
+      "in_feed_scope": true,
+      "curation_signals": [
+        "product",
+        "victim"
+      ],
+      "action": "Consumers should stop using the recalled Refrigerator Magnets immediately and contact Justforjoyful for refund. Consumers will be asked to send photos of the refrigerator magnets in a sealed bag marked “RECALLED” to JustforJoyful@outlook.com and then dispose of the magnets in accordance with their local waste disposal requirements.",
+      "product_count": 1,
+      "grouped_products": [],
+      "plain_reason": "Contains magnets that can be swallowed.",
+      "needs_review": false,
+      "is_enforced": true,
+      "inconjunction_urls": [],
+      "match_brand": "",
+      "match_text": "justforjoyful recalls farm animals refrigerator magnets due to risk of serious injury from lead and phthalate exposure; violate federal lead content and phthalates bans",
+      "match_ndc": "",
+      "match_squash": "justforjoyfulrecallsfarmanimalsrefrigeratormagnetsduetoriskofseriousinjuryfromleadandphthalateexposureviolatefederalleadcontentandphthalatesbans",
+      "match_brand_squash": "",
+      "match_words": "justforjoyful recalls farm animals refrigerator magnets due to risk of serious injury from lead and phthalate exposure; violate federal lead content and phthalates bans",
+      "is_urgent": true,
+      "urgent_rank": 2
     },
     {
       "source": "FDA",
