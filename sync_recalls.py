@@ -453,69 +453,6 @@ def display_name_from(product_name):
     n = re.split(r"\s+(recalled|due to)\b|;", product_name, flags=re.I)[0].strip()
     return n[:80] if n else product_name[:80]
 
-
-# ----------------------------------------------------------------------------
-# FDA press-release links. The xlsx export carries no hyperlinks, so every
-# datatables record pointed at the list page and a parent tapping "official"
-# landed on today's unrelated recalls. The same view also renders as HTML and
-# (when Drupal allows it) JSON, and both carry each row's own press-release
-# href. Map (date, company) -> href; any failure leaves the old URL in place.
-# ----------------------------------------------------------------------------
-FDA_LIST = "https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts"
-_PR_HREF = re.compile(r'href="((?:https://www\.fda\.gov)?/safety/recalls-market-withdrawals-safety-alerts/[a-z0-9][^"#?]+)"')
-
-
-def _pr_key(date_raw, company):
-    return (normalize_date(re.sub(r"<[^>]+>", " ", str(date_raw))).strip(), squash(re.sub(r"<[^>]+>", " ", str(company)))[:40])
-
-
-def _abs(h):
-    return h if h.startswith("http") else "https://www.fda.gov" + h
-
-
-def fetch_fda_press_links(session, keywords):
-    links = {}
-    def add(date_raw, company, html):
-        m = _PR_HREF.search(str(html))
-        if m and company:
-            links.setdefault(_pr_key(date_raw, company), _abs(m.group(1)))
-    for kw in keywords:
-        url = (FDA_LIST + "/datatables-data?_format=json&search_api_fulltext=" + kw +
-               "&field_regulated_product_field=All&field_terminated_recall=All")
-        try:
-            r = session.get(url, timeout=45)
-            data = r.json() if r.status_code == 200 else None
-        except Exception:
-            data = None
-        rows = data if isinstance(data, list) else (data or {}).get("data") or (data or {}).get("rows") or []
-        for row in rows if isinstance(rows, list) else []:
-            if isinstance(row, dict):
-                vals = list(row.values())
-                date_raw = next((v for k, v in row.items() if "date" in k.lower()), "")
-                company = next((v for k, v in row.items() if "company" in k.lower()), "")
-            elif isinstance(row, list) and len(row) >= 6:
-                vals, date_raw, company = row, row[0], row[5]
-            else:
-                continue
-            add(date_raw, company, " ".join(map(str, vals)))
-    for page in range(0, 5):
-        try:
-            r = session.get(FDA_LIST + (f"?page={page}" if page else ""), timeout=45)
-            if r.status_code != 200:
-                break
-        except Exception:
-            break
-        found = 0
-        for tr in re.findall(r"(?is)<tr[^>]*>(.*?)</tr>", r.text):
-            cells = re.findall(r"(?is)<td[^>]*>(.*?)</td>", tr)
-            if len(cells) >= 6:
-                add(cells[0], cells[5], tr)
-                found += 1
-        if not found:
-            break
-    print(f"[*] FDA press-release links: {len(links)}")
-    return links
-
 # ----------------------------------------------------------------------------
 # FDA datatables (timely xlsx)
 # ----------------------------------------------------------------------------
@@ -530,11 +467,6 @@ def fetch_fda_datatables():
                     timeout=45)
     except Exception:
         pass
-    try:
-        press_links = fetch_fda_press_links(session, FDA_KEYWORDS)
-    except Exception as e:
-        print(f"[!] press-release links skipped: {e}", file=sys.stderr)
-        press_links = {}
     for kw in FDA_KEYWORDS:
         url = ("https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts/"
                f"datatables-data?_format=xlsx&search_api_fulltext={kw}"
@@ -585,7 +517,7 @@ def fetch_fda_datatables():
                 "reason": reason,
                 "classification": "",                      # filled by manual enforcement promote
                 "status": "Terminated" if "terminat" in row.get("Terminated Recall","").lower() else "Ongoing",
-                "url": press_links.get(_pr_key(date_raw, company), FDA_LIST),
+                "url": "https://www.fda.gov/safety/recalls-market-withdrawals-safety-alerts",
                 "display_category": derive_category(blob),
                 "display_name": display_name_from(product_name),
                 "hazard": hazard,
@@ -773,10 +705,6 @@ def merge(db, fresh):
         if rid in by_id:
             # refresh status only; never clobber an enforced/manually-edited record's fields
             existing = by_id[rid]
-            new_url = rec.get("url") or ""
-            if "/recalls-market-withdrawals-safety-alerts/" in new_url and \
-                    "/recalls-market-withdrawals-safety-alerts/" not in str(existing.get("url") or ""):
-                existing["url"] = new_url
             if existing.get("status") != rec["status"] and not existing.get("is_enforced"):
                 existing["status"] = rec["status"]
                 updated += 1
