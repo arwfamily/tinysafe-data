@@ -1413,6 +1413,13 @@ def dedupe_fda(recs):
                 keep['action'] = r['action']
             keep.setdefault('alt_ids', []).append(r.get('recall_id'))
             keep.setdefault('alt_urls', []).append(r.get('url'))
+            # A press release has its own page; an enforcement record for a
+            # food or drug only has the IRES search shell. Link the page.
+            pr = str(r.get('url') or '')
+            if ('/recalls-market-withdrawals-safety-alerts/' in pr and
+                    '/recalls-market-withdrawals-safety-alerts/' not in str(keep.get('url') or '') and
+                    'cfres/res.cfm?id=' not in str(keep.get('url') or '')):
+                keep['url'] = pr
             drop.add(id(r))
             merged += 1
     return [r for r in recs if id(r) not in drop], merged
