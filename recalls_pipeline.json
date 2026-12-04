@@ -1,13 +1,13 @@
 {
   "version": "5.0",
-  "updated": "2026-12-04T10:58:03.796965Z",
+  "updated": "2026-12-04T20:04:12.890120Z",
   "description": "TinySafe unified baby/kids recall DB — all categories (FDA drugs/sunscreen/skincare/oral/meds, food/formula, cosmetics + CPSC physical products). Comprehensive baby safety scope. Veterinary excluded.",
   "sources": [
     "CPSC",
     "FDA",
     "FDA datatables (press releases)"
   ],
-  "total": 2553,
+  "total": 2556,
   "recalls": [
     {
       "source": "CPSC",
@@ -123543,6 +123543,141 @@
       "match_brand_squash": "safecorhealthllc",
       "match_words": "safecor health, llc children's motrin (ibuprofen) oral suspension, 150 mg per 7.5 ml, delivers: 7.5 ml, conc: 20 mg/ml, oral syringes, berry flavor/alcohol free, mfg by: mcneil, pkg by: safecor, woburn, ma",
       "enriched": true
+    },
+    {
+      "source": "CPSC",
+      "category": "Baby & Kids",
+      "recall_id": "27-112",
+      "product_name": "Harppa Expands Recall of Convertible High Chairs Due to Risk of Serious Injury or Death from Fall and Entrapment Hazards; Violate Mandatory Standard for High Chairs",
+      "brand": "Shanghaiyizhenwenhuayishuyouxiangongsi",
+      "recall_date": "20261203",
+      "reason": "The high chairs pose a risk of serious injury or death to children because they violate the mandatory standard for high chairs. Specifically, the high chairs were sold without the required attached restraint system, posing a serious risk of falls to children. In addition, a child’s head can become trapped in the opening created between the seat and the tray, posing a deadly entrapment hazard",
+      "classification": "",
+      "status": "Recalled",
+      "url": "https://cpsc.gov/Recalls/2027/Harppa-Expands-Recall-of-Convertible-High-Chairs-Due-to-Risk-of-Serious-Injury-or-Death-from-Fall-and-Entrapment-Hazards-Violate-Mandatory-Standard-for-High-Chairs",
+      "display_category": "Toys & Gear",
+      "display_name": "Harppa Expands Recall of Convertible High Chairs",
+      "hazard": "entrapment",
+      "hazards": [
+        "entrapment",
+        "fall"
+      ],
+      "tier": 1,
+      "band": "ACT NOW",
+      "category_family": "Feeding & high chairs",
+      "category_group": "Feeding",
+      "record_type": "recall",
+      "in_feed_scope": true,
+      "curation_signals": [
+        "product",
+        "victim",
+        "standard"
+      ],
+      "action": "Consumers should stop using the high chairs immediately and contact Harppa for a replacement high chair. Consumers should email recall@harppababy.com and provide the order number, order date, or photo of the tracking label located on the seatback. Upon verification of the recalled product, Harppa will plan for the replacement high chair to be delivered to the consumer. To destroy the recalled high chair, consumers should disassemble the high chair, cut the restraints and seat cover, and email photos of the disassembled and destroyed parts. Consumers must provide proof that the recalled product has been destroyed.",
+      "product_count": 1,
+      "grouped_products": [],
+      "plain_reason": "Has been recalled for a safety risk.",
+      "needs_review": false,
+      "is_enforced": true,
+      "inconjunction_urls": [],
+      "match_brand": "shanghaiyizhenwenhuayishuyouxiangongsi",
+      "match_text": "shanghaiyizhenwenhuayishuyouxiangongsi harppa expands recall of convertible high chairs due to risk of serious injury or death from fall and entrapment hazards; violate mandatory standard for high chairs",
+      "match_ndc": "",
+      "match_squash": "shanghaiyizhenwenhuayishuyouxiangongsiharppaexpandsrecallofconvertiblehighchairsduetoriskofseriousinjuryordeathfromfallandentrapmenthazardsviolatemandatorystandardforhighchairs",
+      "match_brand_squash": "shanghaiyizhenwenhuayishuyouxiangongsi",
+      "match_words": "shanghaiyizhenwenhuayishuyouxiangongsi harppa expands recall of convertible high chairs due to risk of serious injury or death from fall and entrapment hazards; violate mandatory standard for high chairs",
+      "is_urgent": true,
+      "urgent_rank": 1
+    },
+    {
+      "source": "CPSC",
+      "category": "Baby & Kids",
+      "recall_id": "27-115",
+      "product_name": "LeMieux Recalls Children’s Horseback Riding Stirrups Due to Risk of Serious Injury from Fall Hazard",
+      "brand": "LeMieux",
+      "recall_date": "20261203",
+      "reason": "The recalled junior stirrups can fail to release a rider’s foot during a fall. The upstand that supports the release arm, combined with the size of the foot opening, can stop the foot from coming free, even after the release arm opens, posing a risk of serious injury from fall hazard.",
+      "classification": "",
+      "status": "Recalled",
+      "url": "https://cpsc.gov/Recalls/2027/LeMieux-Recalls-Childrens-Horseback-Riding-Stirrups-Due-to-Risk-of-Serious-Injury-from-Fall-Hazard",
+      "display_category": "Other",
+      "display_name": "LeMieux Recalls Children’s Horseback Riding Stirrups",
+      "hazard": "fall",
+      "hazards": [
+        "fall"
+      ],
+      "tier": 3,
+      "band": "ACT NOW",
+      "category_family": "Jewelry & accessories",
+      "category_group": "Wear",
+      "record_type": "recall",
+      "in_feed_scope": true,
+      "curation_signals": [
+        "product"
+      ],
+      "action": "Consumers should stop using the recalled stirrups immediately and contact LeMieux for a full refund or a LeMieux gift voucher at lemieux.com. Consumers will be asked to register at https://www.lemieux.com/us/product-recall to choose the refund method and receive a prepaid shipping label to return the recalled stirrups to LeMieux.",
+      "product_count": 1,
+      "grouped_products": [],
+      "plain_reason": "Can tip over or let a child fall, posing an injury risk.",
+      "needs_review": false,
+      "is_enforced": true,
+      "inconjunction_urls": [
+        "https://recalls-rappels.canada.ca/en/alert-recall/lemieux-junior-vector-balance-stirrup-recalled-due-injury-hazard"
+      ],
+      "match_brand": "lemieux",
+      "match_text": "lemieux lemieux recalls children’s horseback riding stirrups due to risk of serious injury from fall hazard",
+      "match_ndc": "",
+      "match_squash": "lemieuxlemieuxrecallschildrenshorsebackridingstirrupsduetoriskofseriousinjuryfromfallhazard",
+      "match_brand_squash": "lemieux",
+      "match_words": "lemieux lemieux recalls children’s horseback riding stirrups due to risk of serious injury from fall hazard",
+      "is_urgent": true,
+      "urgent_rank": 3
+    },
+    {
+      "source": "CPSC",
+      "category": "Baby & Kids",
+      "recall_id": "27-102",
+      "product_name": "Teton Outfitters Recalls 509 and 509 for Polaris Youth Tactical 2.0 Helmets Due to Risk of Serious Injury from Lead Exposure; Violate Federal Lead Content Ban",
+      "brand": "Teton Outfitters LLC",
+      "recall_date": "20261203",
+      "reason": "The helmet’s eye port gasket contains levels of lead that exceed the federal lead content ban. Lead is toxic if ingested by young children and can cause adverse health issues.",
+      "classification": "",
+      "status": "Recalled",
+      "url": "https://cpsc.gov/Recalls/2027/Teton-Outfitters-Recalls-509-and-509-for-Polaris-Youth-Tactical-2-0-Helmets-Due-to-Risk-of-Serious-Injury-from-Lead-Exposure-Violate-Federal-Lead-Content-Ban",
+      "display_category": "Toys & Gear",
+      "display_name": "Teton Outfitters Recalls 509 and 509 for Polaris Youth Tactical 2.0 Helmets",
+      "hazard": "lead",
+      "hazards": [
+        "chemical",
+        "lead"
+      ],
+      "tier": 4,
+      "band": "ACT SOON",
+      "category_family": "Sleepwear & apparel",
+      "category_group": "Wear",
+      "record_type": "recall",
+      "in_feed_scope": false,
+      "curation_signals": [
+        "product",
+        "victim"
+      ],
+      "action": "Consumers should stop using the “509” branded Youth Tactical 2.0 helmet immediately and contact 509 for instructions on how to determine if their helmet is included in the recall, and how to participate in the recall. Consumers will receive their choice of a refund (if purchased online) or a credit to be used on 509’s website.   \n\nConsumers should stop using the “509 for Polaris” branded Youth Tactical 2.0 helmet immediately and contact Polaris for instructions on how to determine if their helmet is included in the recall, and how to participate in the recall. Consumers will receive a credit to use at a Polaris dealership or on the Polaris website or a replacement helmet. \n\nAll recalled helmets should be discarded in the local household trash following the online destruction procedures. Consumers will be required to provide three photos of the destroyed helmet.",
+      "product_count": 1,
+      "grouped_products": [],
+      "plain_reason": "Contains lead above the allowed limit.",
+      "needs_review": false,
+      "is_enforced": true,
+      "inconjunction_urls": [
+        "https://recalls-rappels.canada.ca/en/alert-recall/509-youth-tactical-20-helmets-and-509-polaris-youth-tactical-20-helmets-recalled-due"
+      ],
+      "match_brand": "teton outfitters llc",
+      "match_text": "teton outfitters llc teton outfitters recalls 509 and 509 for polaris youth tactical 2.0 helmets due to risk of serious injury from lead exposure; violate federal lead content ban",
+      "match_ndc": "",
+      "match_squash": "tetonoutfittersllctetonoutfittersrecalls509and509forpolarisyouthtactical20helmetsduetoriskofseriousinjuryfromleadexposureviolatefederalleadcontentban",
+      "match_brand_squash": "tetonoutfittersllc",
+      "match_words": "teton outfitters llc teton outfitters recalls 509 and 509 for polaris youth tactical 2.0 helmets due to risk of serious injury from lead exposure; violate federal lead content ban",
+      "is_urgent": false,
+      "urgent_rank": 99
     },
     {
       "source": "FDA",
