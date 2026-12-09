@@ -1418,6 +1418,110 @@ def dedupe_fda(recs):
     return [r for r in recs if id(r) not in drop], merged
 
 
+# ---------------------------------------------------------------------------
+# One FDA recall event, one card. FDA gives every flavour and pack size its own
+# recall number under a shared Event ID (Once Upon A Farm 2026: eight numbers,
+# one choking recall), and the feed was showing a parent nine near-identical
+# cards. The 2022 archive was grouped by hand; new imports never were. Group by
+# Event ID only - same firm on a different date or for a different reason is a
+# different recall and stays separate. Every member stays findable: its name,
+# number and match words live on the card. A company press release for the same
+# event (same brand, same hazard, within 60 days) folds in too.
+# ---------------------------------------------------------------------------
+def _common_title(names):
+    words = [re.sub(r"\s+", " ", n).strip().split(" ") for n in names if n]
+    if not words:
+        return ""
+    pre = []
+    for col in zip(*words):
+        if len({w.lower() for w in col}) != 1:
+            break
+        pre.append(col[0])
+    stop = {"part", "parts", "item", "items", "number", "numbers", "no", "no.", "model", "models",
+            "catalog", "cat", "lot", "lots", "ref", "upc", "size", "sizes", "labeled", "as", "and",
+            "or", "the", "of", "for", "with", "in", "a", "an", "&", "-", "(", "kit", "code"}
+    pre = pre[:8]
+    while pre and (pre[-1].lower().strip(",;:()#") in stop or any(c.isdigit() for c in pre[-1])):
+        pre.pop()
+    return " ".join(pre).strip(" ,;:-(")
+
+
+def group_fda_events(recs, repo):
+    try:
+        ev = {}
+        for line in open(f"{repo}/fda_enforcement.jsonl", encoding="utf-8"):
+            x = json.loads(line)
+            if x.get("event_id") and x.get("recall_id"):
+                ev[str(x["recall_id"]).upper()] = str(x["event_id"])
+    except Exception:
+        return recs, 0
+    groups = defaultdict(list)
+    for r in recs:
+        if "FDA" not in str(r.get("source", "")).upper() or (r.get("product_count") or 1) > 1:
+            continue
+        e = ev.get(str(r.get("recall_id", "")).upper())
+        if e:
+            groups[e].append(r)
+    drop, made = set(), 0
+    for e, g in groups.items():
+        if len(g) < 2:
+            continue
+        g.sort(key=lambda r: str(r.get("recall_id")))
+        keep = min(g, key=lambda r: (r.get("tier") or 9, str(r.get("recall_id"))))
+        names = [r.get("product_name") or "" for r in g]
+        keep["grouped_products"] = [{"name": (r.get("display_name") or r.get("product_name") or "")[:60],
+                                     "full": (r.get("product_name") or "")[:240],
+                                     "recall_id": r.get("recall_id")} for r in g]
+        keep["product_count"] = len(g)
+        title = _common_title(names)
+        if len(title.split()) >= 2:
+            keep["display_name"] = f"{title} ({len(g)} products)"
+        keep["recall_date"] = max(str(r.get("recall_date") or "") for r in g)
+        keep["in_feed_scope"] = any(r.get("in_feed_scope") for r in g)
+        keep["is_urgent"] = any(r.get("is_urgent") for r in g)
+        if any(str(r.get("status", "")).lower() in ("ongoing", "recalled") for r in g):
+            keep["status"] = next(r["status"] for r in g if str(r.get("status", "")).lower() in ("ongoing", "recalled"))
+        mw = []
+        for r in g:
+            for w in (r.get("match_words") or []):
+                if w not in mw:
+                    mw.append(w)
+        if mw:
+            keep["match_words"] = mw
+        codes = [str(r.get("code_info") or "") for r in g if r.get("code_info")]
+        if codes:
+            keep["code_info"] = "  |  ".join(dict.fromkeys(codes))[:4000]
+        keep["alt_ids"] = list(dict.fromkeys((keep.get("alt_ids") or []) +
+                               [r.get("recall_id") for r in g if r is not keep]))
+        for r in g:
+            if r is not keep:
+                drop.add(id(r))
+        made += 1
+        # The press release for this event, if FDA also published one.
+        root = brandroot(keep.get("brand") or "")
+        kd = keep["recall_date"]
+        for r in recs:
+            if id(r) in drop or r is keep or not str(r.get("recall_id", "")).lower().startswith("dt-"):
+                continue
+            other = brandroot(r.get("brand") or r.get("product_name") or "")
+            # "Once Upon a Farm" vs "ONCE UPON A FARM PBC": one is the other plus a suffix.
+            if not root or not other or min(len(root), len(other)) < 5 or \
+                    not (root.startswith(other) or other.startswith(root)):
+                continue
+            if r.get("hazard") != keep.get("hazard"):
+                continue
+            try:
+                gap = abs((datetime.datetime.strptime(kd[:8], "%Y%m%d") - datetime.datetime.strptime(str(r.get("recall_date"))[:8], "%Y%m%d")).days)
+            except Exception:
+                continue
+            if gap <= 60:
+                if "/recalls-market-withdrawals-safety-alerts/" in str(r.get("url") or "") and "res.cfm" not in str(keep.get("url") or ""):
+                    keep["url"] = r["url"]
+                keep["alt_ids"].append(r.get("recall_id"))
+                drop.add(id(r))
+    return [r for r in recs if id(r) not in drop], made
+
+
 def cross_agency(recs, window_days=200):
     """Travel systems get recalled by CPSC for the stroller and NHTSA for the
     seat. Report candidates; never auto-merge — two agency records for one
@@ -1471,6 +1575,10 @@ if __name__ == '__main__':
 
     recs, merged = dedupe_fda(recs)
     print(f'\n=== FDA dedup ===\n  {merged} duplicate records folded, {len(recs)} remain')
+
+    before = len(recs)
+    recs, grouped = group_fda_events(recs, repo)
+    print(f'\n=== FDA events ===\n  {grouped} multi-product events grouped, {before - len(recs)} cards folded, {len(recs)} remain')
 
     pairs = cross_agency(recs)
     print(f'\n=== NHTSA x CPSC cross-agency ===\n  {len(pairs)} candidate pairs')
