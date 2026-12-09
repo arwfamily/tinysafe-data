@@ -69,14 +69,25 @@ def main(repo="."):
     old_recs = (old or {}).get("recalls") or []
 
     if recs and old_recs:
-        if len(recs) < len(old_recs) * (1 - MAX_TOTAL_DROP):
-            fails.append(f"total fell {len(old_recs)} -> {len(recs)} "
-                         f"({(1 - len(recs) / len(old_recs)):.1%}); limit is {MAX_TOTAL_DROP:.0%}")
-        a = collections.Counter(source_of(r) for r in old_recs)
-        b = collections.Counter(source_of(r) for r in recs)
-        for src, n in a.items():
-            if n >= 20 and b.get(src, 0) < n * (1 - MAX_SOURCE_DROP):
-                fails.append(f"{src} fell {n} -> {b.get(src, 0)}; limit is {MAX_SOURCE_DROP:.0%}")
+        # Count recall notices, not cards: one card can hold every product of
+        # one FDA event (product_count), and grouping them must not read as data loss.
+        def n(r):
+            try:
+                return max(1, int(r.get("product_count") or 1))
+            except Exception:
+                return 1
+        tot_old, tot_new = sum(n(r) for r in old_recs), sum(n(r) for r in recs)
+        if tot_new < tot_old * (1 - MAX_TOTAL_DROP):
+            fails.append(f"total fell {tot_old} -> {tot_new} "
+                         f"({(1 - tot_new / tot_old):.1%}); limit is {MAX_TOTAL_DROP:.0%}")
+        a, b = collections.Counter(), collections.Counter()
+        for r in old_recs:
+            a[source_of(r)] += n(r)
+        for r in recs:
+            b[source_of(r)] += n(r)
+        for src, cnt in a.items():
+            if cnt >= 20 and b.get(src, 0) < cnt * (1 - MAX_SOURCE_DROP):
+                fails.append(f"{src} fell {cnt} -> {b.get(src, 0)}; limit is {MAX_SOURCE_DROP:.0%}")
     if recs:
         for field, test in (("recall_id", lambda r: r.get("recall_id")),
                             ("recall_date", lambda r: len(ymd(r)) == 8),
