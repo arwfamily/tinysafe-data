@@ -119,6 +119,10 @@ def build(row):
     desc = (row.get('Product Description') or '').strip()
     firm = (row.get('Recalling Firm') or '').strip()
     reason = (row.get('Reason for Recall') or '').strip()
+    # Animal feed and veterinary drugs are never children's products, and a
+    # firm like "Gerber & Sons" (turkey feed) otherwise trips the baby-brand list.
+    if (row.get('Product Type') or '').strip().lower() == 'veterinary':
+        return None
 
     ok, signals, _ = tcur.curate(product=desc, heading=firm, description=desc, hazard=reason,
                                  fda=True)

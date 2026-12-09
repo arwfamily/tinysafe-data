@@ -262,7 +262,9 @@ S3_STANDARD = re.compile(r"""(
 # Deliberately narrow. Over-exclusion is the dangerous error in a safety app.
 # --------------------------------------------------------------------------
 EXCLUDE = re.compile(r"""\b(
-   prosecco|champagne|\bwine\b|whisk(?:e)?y|vodka|liqueur|brewing
+   gerber\s*&\s*sons|walker\s+foods|bag[-\s]in[-\s]box|\b\d:\d\s*bib\b
+ | turkey\s+(?:grower|starter|finisher)|medicated\s+(?:feed|pellet|crumble)
+ |   prosecco|champagne|\bwine\b|whisk(?:e)?y|vodka|liqueur|brewing
  | patio\s+(?:chair|furniture|set)|dining\s+set|slow\s+cooker|coffee\s?maker
  | saut[eé]\s+pan|candle\s?holder|electroplasma|entertainment\s+stand|\bmugs?\b
  | handheld\s+fan|butane|utility\s+lighter
