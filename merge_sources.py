@@ -1481,13 +1481,17 @@ def group_fda_events(recs, repo):
         keep["is_urgent"] = any(r.get("is_urgent") for r in g)
         if any(str(r.get("status", "")).lower() in ("ongoing", "recalled") for r in g):
             keep["status"] = next(r["status"] for r in g if str(r.get("status", "")).lower() in ("ongoing", "recalled"))
-        mw = []
+        # match_words is ONE lower-case string the app searches in - never a
+        # list (a list made the app drop the card entirely). Join each member's
+        # string once.
+        parts = []
         for r in g:
-            for w in (r.get("match_words") or []):
-                if w not in mw:
-                    mw.append(w)
-        if mw:
-            keep["match_words"] = mw
+            w = r.get("match_words")
+            w = " ".join(map(str, w)) if isinstance(w, list) else str(w or "")
+            if w and w not in parts:
+                parts.append(w)
+        if parts:
+            keep["match_words"] = " ".join(parts)[:6000]
         codes = [str(r.get("code_info") or "") for r in g if r.get("code_info")]
         if codes:
             keep["code_info"] = "  |  ".join(dict.fromkeys(codes))[:4000]

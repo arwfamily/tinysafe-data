@@ -89,6 +89,11 @@ def main(repo="."):
             if cnt >= 20 and b.get(src, 0) < cnt * (1 - MAX_SOURCE_DROP):
                 fails.append(f"{src} fell {cnt} -> {b.get(src, 0)}; limit is {MAX_SOURCE_DROP:.0%}")
     if recs:
+        # The app decodes these as strings; one wrong type drops the whole card.
+        for field in ("match_words", "display_name", "product_name", "recall_id", "recall_date"):
+            wrong = sum(1 for r in recs if r.get(field) is not None and not isinstance(r.get(field), str))
+            if wrong:
+                fails.append(f"{wrong} records have a non-text {field} — the app would drop them")
         for field, test in (("recall_id", lambda r: r.get("recall_id")),
                             ("recall_date", lambda r: len(ymd(r)) == 8),
                             ("name", lambda r: r.get("display_name") or r.get("product_name"))):
