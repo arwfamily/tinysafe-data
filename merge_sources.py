@@ -188,8 +188,46 @@ _HEAD_VERB = re.compile(
 _ANNOUNCEMENT = re.compile(
     r'^(?:cpsc|fda|nhtsa)\s+(?:urges?|warns?|announces?|alerts?|advises?)\s+'
     r'(?:consumers?|parents?|the\s+public)?\s*(?:to\s+)?'
-    r'(?:stop\s+using|check|immediately|)\s*(?:their\s+homes?\s+for\s+)?'
-    r'(?:numerous\s+)?', re.I)
+    r'(?:(?:immediately|stop\s+using|check|not\s+to\s+(?:use|buy))\s+)*'
+    r'(?:their\s+homes?\s+for\s+)?(?:numerous\s+)?', re.I)
+# Other agency openers that are not the company: "CPSC Warning: Stop Using
+# Otteroo ...", "CPSC Issues Warning On Pacifiers". "Immediately Stop Using"
+# slipped past the pattern above because it took only one of the two phrases,
+# and 159 warnings shipped with brands like `Stop Using Mamibaby` - which no
+# parent's registration can match. Warnings are CPSC acting because the firm
+# would not, so these were among the most serious records in the feed.
+_ANNOUNCEMENT2 = re.compile(
+    r'^(?:cpsc\s+warning:\s*(?:(?:immediately|stop\s+using)\s+)*|'
+    r'cpsc\s+issues\s+\w+\s+(?:on|about|for)\s+)', re.I)
+_STOP_USING = re.compile(r'^[\s:;,.-]*(?:to\s+)?(?:(?:immediately|stop\s+using)(?:\s+|$))+', re.I)
+_AGENCY_AND = re.compile(r'^(?:(?:cpsc|fda|nhtsa)\s*(?:,|&|and)\s+)+', re.I)
+_AGENCY_SENTENCE = re.compile(
+    r'^(?:cpsc|u\.?s\.?\s+cpsc)(?:\s+(?:issues|accepts|survey|warning)\b|\s*$)|'
+    r'^consumers?\s+were\b', re.I)
+_PRODNOUN_S = None  # built below, after _PRODNOUN
+
+
+def warning_brand_list(heading):
+    """All brands named in a multi-brand warning heading:
+    'CPSC Warns ... Stop Using Mamibaby, Yoocaa, DHZJM, Cosy Nation & Hyhuudth
+    Loungers ...' names five sellers of one lounger, and a parent may have
+    registered any of them. Only lists with a comma are split, so a single
+    name containing '&' (Johnson & Johnson) is never cut."""
+    t = _ANNOUNCEMENT2.sub('', _ANNOUNCEMENT.sub('', tc.clean(heading or '')).strip()).strip()
+    t = re.split(r'\s+(?:due\s+to|manufactured|sold|because|after)\b|;', t, 1, flags=re.I)[0]
+    if ',' not in t:
+        return []
+    out = []
+    for piece in re.split(r'\s*,\s*|\s+(?:&|and)\s+', t):
+        words = []
+        for w in piece.split():
+            if _PRODNOUN_S.fullmatch(w.strip('"\'\u2019')) or not w[:1].isupper():
+                break
+            words.append(w)
+        name = ' '.join(words[:3]).strip(' ,.-\'"')
+        if len(name) > 1 and not _GENERIC_ONLY.match(name):
+            out.append(name)
+    return out if len(out) >= 2 else []
 
 # `new` is a generic opener only when it modifies the product word after it
 # ("New Children's Pajamas"). In "New York Lighter Company", "New York Firm"
@@ -211,6 +249,7 @@ _PRODNOUN = re.compile(
     r'walker|walkers|helmet|helmets|swing|swings|carrier|carriers|mattress|mattresses|'
     r'pajama|pajamas|sleepwear|dresser|dressers|bumper|bumpers|monitor|monitors|'
     r'set|sets|kit|kits|with|and|due|for)\b', re.I)
+_PRODNOUN_S = re.compile(_PRODNOUN.pattern[:-3] + r'|lounger|pillow|ring|house|rail|bed|cot|net|gate|bath|tub|playard|play\s+yard)s?\b', re.I)
 
 
 # CPSC titles come in two voices. Active - "<COMPANY> Recalls <PRODUCT>" - puts
@@ -233,6 +272,7 @@ _GENERIC_ONLY = re.compile(
     r"sleepwear|garments?|blanket|sleepers?|bumpers?|crib|cribs|stroller|strollers|"
     r"walkers?|helmets?|swings?|dressers?|mattress(?:es)?|sets?|kits?|tools?|"
     r"boots?|jackets?|hoodies|sweatshirts?|apparel|clothing|bed|rails?|"
+    r"pacifiers?|loungers?|enclosures?|rings?|pillows?|"
     r"and|with|due|the|a|an)+$", re.I)
 # The agency is never the recalling company.
 _AGENCY_ONLY = re.compile(r'^(?:cpsc|fda|nhtsa|u\.?s\.? cpsc)\b[\s,]*(?:again|announce\w*)?$', re.I)
@@ -272,6 +312,7 @@ def brand_from_title(title):
     """Leading proper-noun run of a CPSC recall title. Strips generic openers
     repeatedly — "Children's Wooden Toy Blocks" must not yield "childrens"."""
     t = _ANNOUNCEMENT.sub('', tc.clean(title or '')).strip()
+    t = _ANNOUNCEMENT2.sub('', t).strip()
     m = _LEAD_CLAUSE.match(t)
     if m:
         t = t[m.end():].strip()
@@ -810,6 +851,13 @@ def fill_legacy(rec):
     # a name: "Children's and adult chests and dressers" yielded "and adult
     # chests". CPSC names the company in the heading — "IKEA Recalls MALM Chests
     # and Dressers" — so fall back there.
+    _b0 = _AGENCY_AND.sub('', str(rec.get("brand") or "").strip()).strip()
+    if _b0 != str(rec.get("brand") or "").strip():
+        rec["brand"] = _b0
+    if _AGENCY_SENTENCE.match(_b0) or re.match(r"^(?:cpsc(?:'s)?|consumers?)\b", _b0, re.I):
+        rec["brand"] = ""
+    elif _STOP_USING.match(_b0):
+        rec["brand"] = _STOP_USING.sub('', _b0).strip(' ,.-\'"')
     if re.match(r'^(and|the|or|with|for|due|a|an)\b',
                 str(rec.get("brand") or "").strip(), re.I):
         rec["brand"] = ""
@@ -821,6 +869,17 @@ def fill_legacy(rec):
     if not rec.get("brand"):
         # The heading named no company. CPSC's remedy sentence often does.
         rec["brand"] = tc.firm_from_action(rec.get("action") or "")
+    # A warning's brand was read off a heading that runs straight on into the
+    # product ("KOOLDOO Bed Rails"); cut it at the first product word. Limited
+    # to warnings so the long-standing recall brands are not disturbed.
+    if rec.get("record_type") == "warning" and rec.get("brand"):
+        _ws = []
+        for _w in str(rec["brand"]).split():
+            if _PRODNOUN_S.fullmatch(_w.strip('"\'\u2019,')):
+                break
+            _ws.append(_w)
+        if _ws:
+            rec["brand"] = ' '.join(_ws).strip(' ,.-')
     # One recall can have more than one true brand and `brand` holds only one.
     # "Philips Avent ... Recalled by Philips Personal Health" - a parent follows
     # the first, the recall is filed under the second, and both should match.
@@ -831,12 +890,22 @@ def fill_legacy(rec):
     for _b in ([rec.get("brand")]
                + [x.strip() for x in re.split(r'\s*/\s*', str(rec.get("brand") or ''))]
                + [firm_from_title(rec.get("heading") or "")]
-               + [tc.firm_from_action(rec.get("action") or "")]):
+               + [tc.firm_from_action(rec.get("action") or "")]
+               + (warning_brand_list(rec.get("heading") or "")
+                  if rec.get("record_type") == "warning" else [])):
         _b = (_b or '').strip(' ,.-')
         # "CPSC, Graco" is one agency and one brand, not a brand. The agency
         # prefix survives in older source records; a matcher comparing whole
         # entries never equates it with the "Graco" a parent registered.
-        _b = re.sub(r'^(?:(?:CPSC|FDA|NHTSA)(?:,|\s+and)\s+)+', '', _b)
+        _b = re.sub(r'^(?:(?:CPSC|FDA|NHTSA)\s*(?:,|&|and)\s+)+', '', _b, flags=re.I)
+        _b = _STOP_USING.sub('', _b).strip(' ,.-\'"')
+        # Agency sentences and press-release fragments are never a company:
+        # "CPSC Bans", "CPSC's Hotline", "Consumers Were Urged", "Recall Of".
+        # "Recall Of Wham-O" is a press-release title; the firm follows "of".
+        _b = re.sub(r'^recall\s+of\s+', '', _b, flags=re.I).strip(' ,.-\'"')
+        if (re.match(r"^(?:cpsc|fda|nhtsa)(?:'s)?\b|^consumers?\b", _b, re.I)
+                or re.fullmatch(r'(?:additional|banned|metal|wooden|stuffed|ponchos?)', _b, re.I)):
+            continue
         _k = re.sub(r'[^a-z0-9]', '', _b.lower())
         # A single generic word is not a brand. "Toys R Us and Babies R Us"
         # yields `Babies`, which matches nothing a parent follows and would
