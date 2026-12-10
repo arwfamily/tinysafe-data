@@ -1,0 +1,40 @@
+name: TinySafe Weekly Digest
+
+# Sundays 23:00 UTC = 6pm New York in winter, 7pm in summer.
+# Dry run until the repo variable DIGEST_ENABLED is set to "true"
+# (Settings > Secrets and variables > Actions > Variables).
+
+on:
+  schedule:
+    - cron: '0 23 * * 0'
+  workflow_dispatch:
+    inputs:
+      test_push_uid:
+        description: 'Send ONE test digest to this Firebase uid (leave empty for a normal run)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install google-auth requests
+      - name: Weekly digest
+        env:
+          ONESIGNAL_APP_ID: ${{ secrets.ONESIGNAL_APP_ID }}
+          ONESIGNAL_REST_API_KEY: ${{ secrets.ONESIGNAL_REST_API_KEY }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          DIGEST_ENABLED: ${{ vars.DIGEST_ENABLED }}
+        run: |
+          if [ -n "${{ github.event.inputs.test_push_uid }}" ]; then
+            python weekly_digest.py . --test-uid "${{ github.event.inputs.test_push_uid }}"
+          else
+            python weekly_digest.py .
+          fi
