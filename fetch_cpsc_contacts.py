@@ -14,7 +14,7 @@ and writes cpsc_contacts.json. merge_sources.py appends the contact to the
 record's `action`, so the app's expanded "What to do" (which links phones,
 emails and URLs since build 103) shows it with no app change.
 
-    python fetch_cpsc_contacts.py .          incremental (last 400 days), or a
+    python fetch_cpsc_contacts.py .          incremental (last 730 days), or a
                                              full backfill if the file is missing
     python fetch_cpsc_contacts.py . --full   refetch everything (1970 to today)
 
@@ -102,10 +102,14 @@ def main(repo):
     full = '--full' in sys.argv or not have
     today = datetime.date.today()
     if full:
-        windows = [(datetime.date(y, 1, 1), datetime.date(min(y + 4, today.year), 12, 31))
+        # The last window runs to today: an earlier version stopped at the end
+        # of the last full 5-year block and skipped the newest recalls.
+        windows = [(datetime.date(y, 1, 1),
+                    datetime.date(y + 4, 12, 31) if y + 4 < today.year else today)
                    for y in range(1970, today.year + 1, 5)]
     else:
-        windows = [(today - datetime.timedelta(days=400), today)]
+        # Two years, so a late edit to a recent recall's contact is picked up.
+        windows = [(today - datetime.timedelta(days=730), today)]
     print(f'=== CPSC contacts ({"full backfill" if full else "incremental"}) ===')
 
     fetched, shown_keys = 0, False
