@@ -53,6 +53,9 @@ jobs:
 
       # 2. Combine with the manual archives that live in the repo:
       #    cpsc_curated.jsonl, fda_enforcement.jsonl, nhtsa_child_restraints.json.
+      - name: Fetch CPSC consumer contacts
+        run: python fetch_cpsc_contacts.py . || true
+
       - name: Merge with manual archives
         run: python merge_sources.py .
 
@@ -92,7 +95,7 @@ jobs:
           # cdrh_urls.json is the device-link cache (P33). Committing it is
           # what makes the openFDA lookup one-time.
           git add recalls_unified.json recalls_pipeline.json recalls_full.jsonl \
-                  cdrh_urls.json notified_ids.json \
+                  cdrh_urls.json notified_ids.json cpsc_contacts.json \
                   fda_enforcement.jsonl nhtsa_child_restraints.json
           git add -A inbox || true
           if git diff --cached --quiet; then

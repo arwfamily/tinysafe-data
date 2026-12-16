@@ -852,6 +852,9 @@ def fill_legacy(rec):
     # chests". CPSC names the company in the heading — "IKEA Recalls MALM Chests
     # and Dressers" — so fall back there.
     _b0 = _AGENCY_AND.sub('', str(rec.get("brand") or "").strip()).strip()
+    _b0 = re.sub(r'^warning\s*:\s*', '', _b0, flags=re.I)
+    if re.match(r'^warning\b', _b0, re.I):
+        _b0 = ''
     if _b0 != str(rec.get("brand") or "").strip():
         rec["brand"] = _b0
     if _AGENCY_SENTENCE.match(_b0) or re.match(r"^(?:cpsc(?:'s)?|consumers?)\b", _b0, re.I):
@@ -902,7 +905,9 @@ def fill_legacy(rec):
         # Agency sentences and press-release fragments are never a company:
         # "CPSC Bans", "CPSC's Hotline", "Consumers Were Urged", "Recall Of".
         # "Recall Of Wham-O" is a press-release title; the firm follows "of".
-        _b = re.sub(r'^recall\s+of\s+', '', _b, flags=re.I).strip(' ,.-\'"')
+        _b = re.sub(r'^(?:recall\s+of|warning\s*:)\s*', '', _b, flags=re.I).strip(' ,.-\'"')
+        if re.match(r'^warning\b', _b, re.I):   # "Warning Against Potential", "WARNING ISSUED ON"
+            continue
         if (re.match(r"^(?:cpsc|fda|nhtsa)(?:'s)?\b|^consumers?\b", _b, re.I)
                 or re.fullmatch(r'(?:additional|banned|metal|wooden|stuffed|ponchos?)', _b, re.I)):
             continue
@@ -1515,6 +1520,51 @@ def _common_title(names):
     return " ".join(pre).strip(" ,;:-(")
 
 
+def apply_aftercare(recs, repo):
+    """Turn each CPSC and NHTSA remedy into the card's "What to do" text:
+    direct steps first, then the firm's phone (with hours), email and website.
+
+    CPSC `action` used to be the first Remedies entry only, and CPSC's
+    separate consumer-contact field was never read, so no CPSC recall showed
+    a phone number. cpsc_contacts.json (fetch_cpsc_contacts.py) holds every
+    remedy entry and the contact text per recall number. tinysafe_aftercare
+    rewrites the press-release voice into instructions and lays the contact
+    out as lines; it drops nothing actionable and invents nothing.
+    `action_short` (the collapsed card) is computed earlier and is unchanged."""
+    import tinysafe_aftercare as ac
+    try:
+        book = json.load(open(f'{repo}/cpsc_contacts.json', encoding='utf-8'))
+    except Exception:
+        book = {}
+    stats = Counter()
+    for r in recs:
+        src = r.get('source')
+        if src not in ('CPSC', 'NHTSA'):
+            continue
+        act = str(r.get('action') or '').strip()
+        contact = ''
+        if src == 'CPSC':
+            e = book.get(str(r.get('recall_id') or '')) or {}
+            rems = [x for x in (e.get('remedies') or []) if x]
+            full = ' '.join(rems).strip()
+            # Only ever grow the text: the full remedy must contain what we had.
+            if (full and not r.get('action_curated') and len(full) > len(act)
+                    and act[:60].lower() in full.lower()):
+                act = full
+                stats['remedy completed'] += 1
+            contact = str(e.get('contact') or '').strip()
+        text, fields = ac.compose(act, contact)
+        if not text:
+            continue
+        r['action'] = text
+        r.update(fields)
+        stats[f'{src} with phone'] += bool(fields['contact_phone'])
+        stats[f'{src} with email'] += bool(fields['contact_email'])
+        stats[f'{src} with website'] += bool(fields['contact_url'])
+        stats[f'{src} total'] += 1
+    return stats
+
+
 def group_fda_events(recs, repo):
     try:
         ev = {}
@@ -1652,6 +1702,11 @@ if __name__ == '__main__':
     before = len(recs)
     recs, grouped = group_fda_events(recs, repo)
     print(f'\n=== FDA events ===\n  {grouped} multi-product events grouped, {before - len(recs)} cards folded, {len(recs)} remain')
+
+    ac_stats = apply_aftercare(recs, repo)
+    print('\n=== What to do (aftercare) ===')
+    for k in sorted(ac_stats):
+        print(f'  {k}: {ac_stats[k]}')
 
     pairs = cross_agency(recs)
     print(f'\n=== NHTSA x CPSC cross-agency ===\n  {len(pairs)} candidate pairs')
