@@ -25,11 +25,11 @@
   "flammable": 9,
   "fall": 12,
   "laceration": 2,
-  "label_instruction": 37,
+  "label_instruction": 38,
   "fire": 1,
   "strangulation": 1
  },
- "total": 252,
+ "total": 253,
  "recalls": [
   {
    "source": "NHTSA",
@@ -13777,7 +13777,50 @@
    "influenced_by": "MFR",
    "component": "CHILD SEAT:CRITICAL FASTENERS",
    "auto_ingested": "2026-10-12"
+  },
+  {
+   "source": "NHTSA",
+   "record_type": "recall",
+   "category": "Baby & Kids",
+   "display_category": "Car Seats",
+   "recall_id": "NHTSA-26C005000",
+   "campaign_no": "26C005000",
+   "mfg_campaign_no": "",
+   "product_name": "Evenflo REVOLVE 180 LITEMAX NXT",
+   "display_name": "Evenflo Revolve 180 Litemax Nxt",
+   "brand": "Evenflo",
+   "brands": [
+    "Evenflo"
+   ],
+   "manufacturer": "Evenflo Company, Inc.",
+   "recall_date": "20260806",
+   "reason": "Evenflo Company, Inc. (Evenflo) is recalling certain Revolve180 Litemax NXT child seats manufactured through March 31, 2025. Please refer to Evenflo's recall report for the specific models and production dates. Due to a miscalibrated level indicator, following the installation instructions can result in a child sitting more upright than intended. As such, these child seats fail to comply with the requirements of Federal Motor Vehicle Safety Standard number 213, \"Child Restraint Systems.\"",
+   "plain_reason": "A child seat that is not reclined as intended increases the risk of injury in a crash.",
+   "classification": "",
+   "status": "Recalled",
+   "url": "https://www.nhtsa.gov/recalls?nhtsaId=26C005",
+   "hazard": "label_instruction",
+   "hazard_hand_assigned": false,
+   "hazard_rationale": "auto: 'instruction'",
+   "needs_review": true,
+   "action": "Evenflo will mail owners a bubble level indicator replacement with installation instructions, free of charge. Interim letters, notifying owners of the safety risk, were mailed September 30, 2026. Additional letters will be sent once the remedy is available, anticipated November 2026. Owners may contact Evenflo customer service at 1-800-233-5921.",
+   "action_curated": false,
+   "units_affected": 35951,
+   "manufactured_from": "",
+   "manufactured_to": "",
+   "models": [
+    {
+     "model": "REVOLVE 180 LITEMAX NXT",
+     "manufactured_from": "",
+     "manufactured_to": ""
+    }
+   ],
+   "model_row_count": 1,
+   "fmvss": "213",
+   "influenced_by": "OVSC",
+   "component": "CHILD SEAT",
+   "auto_ingested": "2026-12-17"
   }
  ],
- "last_auto_update": "2026-10-12"
+ "last_auto_update": "2026-12-17"
 }

@@ -1,13 +1,13 @@
 {
   "version": "5.0",
-  "updated": "2026-12-17T02:05:48.603265Z",
+  "updated": "2026-12-17T17:29:24.180568Z",
   "description": "TinySafe unified baby/kids recall DB — all categories (FDA drugs/sunscreen/skincare/oral/meds, food/formula, cosmetics + CPSC physical products). Comprehensive baby safety scope. Veterinary excluded.",
   "sources": [
     "CPSC",
     "FDA",
     "FDA datatables (press releases)"
   ],
-  "total": 2571,
+  "total": 2573,
   "recalls": [
     {
       "source": "CPSC",
@@ -124377,6 +124377,96 @@
       "match_squash": "thetshirtguysthetshirtguysrecallssquishytoysduetoriskofseriousinjuryordeathfromwaterbeadingestionviolatemandatorystandardfortoys",
       "match_brand_squash": "thetshirtguys",
       "match_words": "the t-shirt guys the t-shirt guys recalls squishy toys due to risk of serious injury or death from water bead ingestion; violate mandatory standard for toys",
+      "is_urgent": true,
+      "urgent_rank": 2
+    },
+    {
+      "source": "CPSC",
+      "category": "Baby & Kids",
+      "recall_id": "27-137",
+      "product_name": "American Play Recalls Vuly Play Children’s Playground Equipment Due to Risk of Serious Injury from Fall Hazard",
+      "brand": "",
+      "recall_date": "20261217",
+      "reason": "The swing’s seats in the playground equipment can detach, posing a risk of serious injury from fall hazard.",
+      "classification": "",
+      "status": "Recalled",
+      "url": "https://www.cpsc.gov/Recalls/2027/American-Play-Recalls-Vuly-Play-Childrens-Playground-Equipment-Due-to-Risk-of-Serious-Injury-from-Fall-Hazard",
+      "display_category": "Toys & Gear",
+      "display_name": "American Play Recalls Vuly Play Children’s Playground Equipment",
+      "hazard": "device_failure",
+      "hazards": [
+        "device_failure",
+        "fall"
+      ],
+      "tier": 3,
+      "band": "ACT NOW",
+      "category_family": "Walkers, swings & bouncers",
+      "category_group": "Play",
+      "record_type": "recall",
+      "in_feed_scope": true,
+      "curation_signals": [
+        "product"
+      ],
+      "action": "Consumers should stop using the swing’s seats immediately and contact Vuly Play for a free replacement swing seat, including shipping and swing removal instructions.",
+      "product_count": 1,
+      "grouped_products": [],
+      "plain_reason": "Has been recalled for a safety risk.",
+      "needs_review": false,
+      "is_enforced": true,
+      "inconjunction_urls": [
+        "https://recalls-rappels.canada.ca/en/alert-recall/vuly-seat-swing-v1-recalled-due-fall-hazard"
+      ],
+      "match_brand": "",
+      "match_text": "american play recalls vuly play children’s playground equipment due to risk of serious injury from fall hazard",
+      "match_ndc": "",
+      "match_squash": "americanplayrecallsvulyplaychildrensplaygroundequipmentduetoriskofseriousinjuryfromfallhazard",
+      "match_brand_squash": "",
+      "match_words": "american play recalls vuly play children’s playground equipment due to risk of serious injury from fall hazard",
+      "is_urgent": true,
+      "urgent_rank": 3
+    },
+    {
+      "source": "CPSC",
+      "category": "Baby & Kids",
+      "recall_id": "27-145",
+      "product_name": "LiCB Expands Recall of Button Cell and Coin Batteries Due to Risk of Serious Injury or Death from Battery Ingestion; Violate Federal Statute for Child-Resistant Packaging of Button Cell and Coin Batteries",
+      "brand": "Guangzhou Lichengbei Battery Technology Co.",
+      "recall_date": "20261217",
+      "reason": "The lithium button cell and coin batteries are not in child-resistant packaging and do not bear the warning labels required under Reese’s Law. When button cell or coin batteries are swallowed, the ingested batteries can cause serious injuries, internal chemical burns, and death.",
+      "classification": "",
+      "status": "Recalled",
+      "url": "https://www.cpsc.gov/Recalls/2027/LiCB-Expands-Recall-of-Button-Cell-and-Coin-Batteries-Due-to-Risk-of-Serious-Injury-or-Death-from-Battery-Ingestion-Violate-Federal-Statute-for-Child-Resistant-Packaging-of-Button-Cell-and-Coin-Batteries",
+      "display_category": "Other",
+      "display_name": "LiCB Expands Recall of Button Cell and Coin Batteries",
+      "hazard": "battery",
+      "hazards": [
+        "battery",
+        "burn"
+      ],
+      "tier": 2,
+      "band": "ACT NOW",
+      "category_family": "Button cells & batteries",
+      "category_group": "Around the home",
+      "record_type": "recall",
+      "in_feed_scope": false,
+      "curation_signals": [
+        "product",
+        "victim",
+        "standard"
+      ],
+      "action": "Take it away from your child now. If you think a button battery was swallowed, go to the ER immediately — do not wait for symptoms and do not induce vomiting.",
+      "product_count": 0,
+      "grouped_products": [],
+      "plain_reason": "Button or lithium battery can be accessed or ingested.",
+      "needs_review": false,
+      "is_enforced": true,
+      "inconjunction_urls": [],
+      "match_brand": "guangzhou lichengbei battery technology co.",
+      "match_text": "guangzhou lichengbei battery technology co. licb expands recall of button cell and coin batteries due to risk of serious injury or death from battery ingestion; violate federal statute for child-resistant packaging of button cell and coin batteries",
+      "match_ndc": "",
+      "match_squash": "guangzhoulichengbeibatterytechnologycolicbexpandsrecallofbuttoncellandcoinbatteriesduetoriskofseriousinjuryordeathfrombatteryingestionviolatefederalstatuteforchildresistantpackagingofbuttoncellandcoinbatteries",
+      "match_brand_squash": "guangzhoulichengbeibatterytechnologyco",
+      "match_words": "guangzhou lichengbei battery technology co. licb expands recall of button cell and coin batteries due to risk of serious injury or death from battery ingestion; violate federal statute for child-resistant packaging of button cell and coin batteries",
       "is_urgent": true,
       "urgent_rank": 2
     },
